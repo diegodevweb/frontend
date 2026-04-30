@@ -1,4 +1,6 @@
-import type { UserRole } from "./types";
+import type { AuthSession, UserRole } from "./types";
+
+export const AUTH_SESSION_STORAGE_KEY = "incident-tracker.auth-session";
 
 export function resolveRole(role?: string): UserRole {
   return role === "CLIENT" ? "CLIENT" : "ADMIN";
@@ -8,6 +10,10 @@ export function roleQuery(role: UserRole) {
   return `?role=${role}`;
 }
 
+export function dashboardPathForRole(role: UserRole) {
+  return `/dashboard/incidents${roleQuery(role)}`;
+}
+
 export function getInitials(fullName: string) {
   return fullName
     .split(" ")
@@ -15,4 +21,23 @@ export function getInitials(fullName: string) {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
+}
+
+export function saveAuthSession(session: AuthSession) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.localStorage.setItem(
+    AUTH_SESSION_STORAGE_KEY,
+    JSON.stringify(session),
+  );
+}
+
+export function clearAuthSession() {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
 }

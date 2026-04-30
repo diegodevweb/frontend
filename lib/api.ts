@@ -1,4 +1,5 @@
 import type {
+  AuthSession,
   Incident,
   IncidentEnvironment,
   IncidentEvent,
@@ -187,6 +188,13 @@ export async function createPreventiveAction(payload: {
       title: string;
     } | null;
   }>("/incidents/preventive-actions", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function login(payload: { email: string; password: string }) {
+  return apiFetch<AuthSession>("/auth/login", {
     method: "POST",
     body: JSON.stringify(payload),
   });

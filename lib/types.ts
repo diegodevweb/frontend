@@ -77,6 +77,18 @@ export type UserProfile = {
   preferredContact: string;
 };
 
+export type AuthenticatedUser = {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+};
+
+export type AuthSession = {
+  accessToken: string;
+  user: AuthenticatedUser;
+};
+
 export type ClientAccount = {
   id: number;
   companyName: string;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { clearAuthSession } from "@/lib/session";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -9,7 +10,10 @@ export function LogoutButton() {
     <button
       type="button"
       className="btn btn-sm btn-outline"
-      onClick={() => router.push("/")}
+      onClick={() => {
+        clearAuthSession();
+        router.push("/login");
+      }}
     >
       Sair
     </button>
