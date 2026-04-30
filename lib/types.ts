@@ -23,12 +23,30 @@ export type IncidentAttachment = {
   filename: string;
   mimeType: string;
   url: string;
+  category?: "GENERAL" | "CORRECTIVE_ACTION";
+};
+
+export type IncidentEventType =
+  | "INCIDENT_CREATED"
+  | "STATUS_CHANGED"
+  | "CORRECTIVE_ACTION_ADDED"
+  | "ATTACHMENT_ADDED"
+  | "LOG_REGISTERED"
+  | "INCIDENT_RESOLVED";
+
+export type IncidentEvent = {
+  id: number;
+  type: IncidentEventType;
+  createdAt: string;
+  actorName?: string | null;
+  metadata?: Record<string, unknown>;
 };
 
 export type Incident = {
   id: number;
   title: string;
   description: string;
+  correctiveActions?: string | null;
   status: IncidentStatus;
   priority: IncidentLevel;
   source: IncidentSource;
@@ -37,6 +55,7 @@ export type Incident = {
   createdAt: string;
   logs: IncidentLog[];
   attachments: IncidentAttachment[];
+  events?: IncidentEvent[];
 };
 
 export type DashboardSummary = {
@@ -78,6 +97,7 @@ export type SlaRule = {
 
 export type MonthlyReportEntry = {
   incidentId: number;
+  title?: string;
   year: number;
   month: string;
   day: string;
@@ -90,17 +110,42 @@ export type MonthlyReportEntry = {
   slaTarget: string;
   priority: IncidentLevel;
   description: string;
+  status?: IncidentStatus;
+  clientName?: string;
+  latestLogMessage?: string | null;
+};
+
+export type MonthlyReportCorrectiveAction = {
+  incidentId: number;
+  title: string;
+  description: string | null;
+  status: IncidentStatus;
+  createdAt: string;
+  attachments: IncidentAttachment[];
+};
+
+export type MonthlyReportPreventiveAction = {
+  id: number;
+  description: string;
+  incidentId?: number | null;
+  incidentTitle?: string | null;
+  createdAt: string;
+};
+
+export type TechnicalIndicator = {
+  label: string;
+  value: string;
+  status: ReportExecutionStatus;
 };
 
 export type MonthlyReport = {
   monthLabel: string;
   generatedAt: string;
+  periodStart: string;
+  periodEnd: string;
+  slaRules: SlaRule[];
   entries: MonthlyReportEntry[];
-  correctiveActions: string[];
-  preventiveActions: string[];
-  technicalIndicators: {
-    label: string;
-    value: string;
-    status: ReportExecutionStatus;
-  }[];
+  correctiveActions: MonthlyReportCorrectiveAction[];
+  preventiveActions: MonthlyReportPreventiveAction[];
+  technicalIndicators: TechnicalIndicator[];
 };

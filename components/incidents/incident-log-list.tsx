@@ -14,9 +14,9 @@ export function IncidentLogList({ logs }: { logs: IncidentLog[] }) {
     <section className="app-surface card border">
       <div className="card-body">
         <div className="mb-4">
-          <h3 className="text-lg font-semibold">Timeline técnica</h3>
+          <h3 className="text-lg font-semibold">Logs técnicos</h3>
           <p className="text-sm text-base-content/60">
-            Eventos capturados via webhook ou suporte manual.
+            Registros brutos capturados via webhook ou suporte manual.
           </p>
         </div>
 

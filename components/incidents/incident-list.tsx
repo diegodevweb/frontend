@@ -58,7 +58,7 @@ export function IncidentList({
                     {incidentSourceLabel[incident.source]}
                   </div>
                 </td>
-                <td>{incident.clientName}</td>
+                <td className="capitalize">{incident.clientName}</td>
                 <td className="text-sm text-base-content/60">
                   {formatDate(incident.createdAt)}
                 </td>

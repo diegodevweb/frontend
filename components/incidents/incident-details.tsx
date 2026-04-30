@@ -96,7 +96,7 @@ export function IncidentDetails({
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="app-surface-muted rounded-2xl border p-4">
                 <p className="text-sm text-base-content/60">Cliente</p>
-                <p className="mt-2 text-2xl font-semibold">{incident.clientName}</p>
+                <p className="mt-2 text-2xl font-semibold capitalize">{incident.clientName}</p>
               </div>
               <div className="app-surface-muted rounded-2xl border p-4">
                 <p className="text-sm text-base-content/60">Ambiente</p>

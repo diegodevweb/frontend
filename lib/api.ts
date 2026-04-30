@@ -1,6 +1,7 @@
 import type {
   Incident,
   IncidentEnvironment,
+  IncidentEvent,
   IncidentLevel,
   IncidentSource,
   IncidentStatus,
@@ -11,6 +12,7 @@ type BackendIncident = {
   id: number;
   title: string;
   description: string;
+  correctiveActions?: string | null;
   status: IncidentStatus;
   priority: IncidentLevel;
   source: IncidentSource;
@@ -28,12 +30,20 @@ type BackendIncident = {
     filename: string;
     mimeType: string;
     url: string;
+    category?: "GENERAL" | "CORRECTIVE_ACTION";
   }[];
   logs: {
     id: number;
     message: string;
     level: IncidentLevel;
     occurredAt?: string | null;
+    metadata?: Record<string, unknown> | null;
+  }[];
+  events?: {
+    id: number;
+    type: IncidentEvent["type"];
+    createdAt: string;
+    actorName?: string | null;
     metadata?: Record<string, unknown> | null;
   }[];
 };
@@ -65,6 +75,7 @@ function mapIncident(incident: BackendIncident): Incident {
     id: incident.id,
     title: incident.title,
     description: incident.description,
+    correctiveActions: incident.correctiveActions ?? undefined,
     status: incident.status,
     priority: incident.priority,
     source: incident.source,
@@ -78,6 +89,13 @@ function mapIncident(incident: BackendIncident): Incident {
       level: log.level,
       occurredAt: log.occurredAt ?? undefined,
       metadata: log.metadata ?? undefined,
+    })),
+    events: incident.events?.map((event) => ({
+      id: event.id,
+      type: event.type,
+      createdAt: event.createdAt,
+      actorName: event.actorName ?? undefined,
+      metadata: event.metadata ?? undefined,
     })),
   };
 }
@@ -132,4 +150,44 @@ export async function createIncident(payload: {
     message: data.message,
     incident: mapIncident(data.data),
   };
+}
+
+export async function updateIncident(
+  id: number,
+  payload: {
+    status?: IncidentStatus;
+    correctiveActions?: string;
+    correctiveActionAttachments?: {
+      filename: string;
+      mimeType: string;
+      url: string;
+    }[];
+  },
+) {
+  const data = await apiFetch<BackendIncident>(`/incidents/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+
+  return mapIncident(data);
+}
+
+export async function createPreventiveAction(payload: {
+  description: string;
+  incidentId?: number;
+}) {
+  return apiFetch<{
+    id: number;
+    description: string;
+    incidentId?: number | null;
+    createdAt: string;
+    updatedAt: string;
+    incident?: {
+      id: number;
+      title: string;
+    } | null;
+  }>("/incidents/preventive-actions", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }

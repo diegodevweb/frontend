@@ -12,7 +12,9 @@ export const mockIncidents: Incident[] = [
     id: 101,
     title: "Falha na emissão de NF-e",
     description: "O emissor retornou NCM inexistente durante a autorização.",
-    status: "OPEN",
+    correctiveActions:
+      "Reprocessamento das regras fiscais com correção do NCM inválido e nova validação da emissão.",
+    status: "RESOLVED",
     priority: "CRITICAL",
     source: "WEBHOOK",
     environment: "production",
@@ -30,7 +32,68 @@ export const mockIncidents: Incident[] = [
         },
       },
     ],
-    attachments: [],
+    attachments: [
+      {
+        id: 11,
+        filename: "nfe-validada.png",
+        mimeType: "image/png",
+        url: "#",
+        category: "CORRECTIVE_ACTION",
+      },
+    ],
+    events: [
+      {
+        id: 1001,
+        type: "INCIDENT_CREATED",
+        createdAt: "2026-04-29T15:30:00.000Z",
+        actorName: "Monitor fiscal",
+      },
+      {
+        id: 1002,
+        type: "STATUS_CHANGED",
+        createdAt: "2026-04-29T15:42:00.000Z",
+        actorName: "Analista N1",
+        metadata: {
+          fromStatus: "OPEN",
+          toStatus: "PENDING",
+        },
+      },
+      {
+        id: 1003,
+        type: "STATUS_CHANGED",
+        createdAt: "2026-04-29T16:05:00.000Z",
+        actorName: "Analista N2",
+        metadata: {
+          fromStatus: "PENDING",
+          toStatus: "IN_PROGRESS",
+        },
+      },
+      {
+        id: 1004,
+        type: "CORRECTIVE_ACTION_ADDED",
+        createdAt: "2026-04-29T17:40:00.000Z",
+        actorName: "Analista N2",
+        metadata: {
+          description:
+            "Reprocessamento das regras fiscais com correção do NCM inválido e nova validação da emissão.",
+        },
+      },
+      {
+        id: 1005,
+        type: "ATTACHMENT_ADDED",
+        createdAt: "2026-04-29T17:45:00.000Z",
+        actorName: "Analista N2",
+        metadata: {
+          filename: "nfe-validada.png",
+        },
+      },
+      {
+        id: 1006,
+        type: "INCIDENT_RESOLVED",
+        createdAt: "2026-04-29T18:00:00.000Z",
+        actorName: "Analista N2",
+      },
+    ],
   },
   {
     id: 102,
@@ -58,6 +121,43 @@ export const mockIncidents: Incident[] = [
         url: "#",
       },
     ],
+    events: [
+      {
+        id: 2001,
+        type: "INCIDENT_CREATED",
+        createdAt: "2026-04-28T20:12:00.000Z",
+        actorName: "Cliente",
+      },
+      {
+        id: 2002,
+        type: "STATUS_CHANGED",
+        createdAt: "2026-04-28T20:25:00.000Z",
+        actorName: "Suporte",
+        metadata: {
+          fromStatus: "OPEN",
+          toStatus: "PENDING",
+        },
+      },
+      {
+        id: 2003,
+        type: "STATUS_CHANGED",
+        createdAt: "2026-04-28T21:10:00.000Z",
+        actorName: "Suporte",
+        metadata: {
+          fromStatus: "PENDING",
+          toStatus: "IN_PROGRESS",
+        },
+      },
+      {
+        id: 2004,
+        type: "LOG_REGISTERED",
+        createdAt: "2026-04-28T21:12:00.000Z",
+        actorName: "Monitor de aplicação",
+        metadata: {
+          message: "Gateway demorou além do limite configurado",
+        },
+      },
+    ],
   },
   {
     id: 104,
@@ -78,11 +178,21 @@ export const mockIncidents: Incident[] = [
       },
     ],
     attachments: [],
+    events: [
+      {
+        id: 4001,
+        type: "INCIDENT_CREATED",
+        createdAt: "2026-04-26T13:12:00.000Z",
+        actorName: "Operação interna",
+      },
+    ],
   },
   {
     id: 103,
     title: "Webhook sem autenticação",
     description: "Tentativas rejeitadas por ausência de API key.",
+    correctiveActions:
+      "API key regenerada, variável sincronizada no ambiente de homologação e novo teste executado com sucesso.",
     status: "RESOLVED",
     priority: "INFO",
     source: "WEBHOOK",
@@ -97,7 +207,68 @@ export const mockIncidents: Incident[] = [
         occurredAt: "2026-04-27T09:05:00.000Z",
       },
     ],
-    attachments: [],
+    attachments: [
+      {
+        id: 31,
+        filename: "webhook-auth-ok.png",
+        mimeType: "image/png",
+        url: "#",
+        category: "CORRECTIVE_ACTION",
+      },
+    ],
+    events: [
+      {
+        id: 3001,
+        type: "INCIDENT_CREATED",
+        createdAt: "2026-04-27T09:05:00.000Z",
+        actorName: "Webhook monitor",
+      },
+      {
+        id: 3002,
+        type: "STATUS_CHANGED",
+        createdAt: "2026-04-27T09:20:00.000Z",
+        actorName: "Suporte",
+        metadata: {
+          fromStatus: "OPEN",
+          toStatus: "PENDING",
+        },
+      },
+      {
+        id: 3003,
+        type: "STATUS_CHANGED",
+        createdAt: "2026-04-27T09:45:00.000Z",
+        actorName: "Suporte",
+        metadata: {
+          fromStatus: "PENDING",
+          toStatus: "IN_PROGRESS",
+        },
+      },
+      {
+        id: 3004,
+        type: "CORRECTIVE_ACTION_ADDED",
+        createdAt: "2026-04-27T10:18:00.000Z",
+        actorName: "Suporte",
+        metadata: {
+          description:
+            "API key regenerada, variável sincronizada no ambiente de homologação e novo teste executado com sucesso.",
+        },
+      },
+      {
+        id: 3005,
+        type: "ATTACHMENT_ADDED",
+        createdAt: "2026-04-27T10:22:00.000Z",
+        actorName: "Suporte",
+        metadata: {
+          filename: "webhook-auth-ok.png",
+        },
+      },
+      {
+        id: 3006,
+        type: "INCIDENT_RESOLVED",
+        createdAt: "2026-04-27T10:30:00.000Z",
+        actorName: "Suporte",
+      },
+    ],
   },
 ];
 
@@ -141,6 +312,9 @@ export const slaRules: SlaRule[] = [
 export const monthlyReport: MonthlyReport = {
   monthLabel: "Abril/2026",
   generatedAt: "2026-04-29T18:00:00.000Z",
+  periodStart: "2026-04-01T00:00:00.000Z",
+  periodEnd: "2026-04-30T23:59:59.999Z",
+  slaRules,
   entries: mockIncidents.map((incident) => {
     const createdAt = new Date(incident.createdAt);
     const slaTarget =
@@ -178,17 +352,35 @@ export const monthlyReport: MonthlyReport = {
       slaTarget,
       priority: incident.priority,
       description: incident.description,
+      title: incident.title,
+      status: incident.status,
+      clientName: incident.clientName,
+      latestLogMessage: incident.logs[0]?.message ?? null,
     };
   }),
   correctiveActions: [
-    "Ajuste de regras de validação fiscal para prevenir rejeições de NCM.",
-    "Reconfiguração de timeout no gateway com monitoramento reforçado.",
-    "Padronização de autenticação de webhook com chave obrigatória por cliente.",
+    {
+      incidentId: 101,
+      title: "Falha na emissão de NF-e",
+      description: "Ajuste de regras de validação fiscal para prevenir rejeições de NCM.",
+      status: "RESOLVED",
+      createdAt: "2026-04-29T18:00:00.000Z",
+      attachments: [],
+    },
   ],
   preventiveActions: [
-    "Checklist mensal de credenciais e webhooks ativos.",
-    "Revisão preventiva do emissor fiscal antes de virada de versão.",
-    "Alertas operacionais para aumento de erros por origem.",
+    {
+      id: 1,
+      description: "Checklist mensal de credenciais e webhooks ativos.",
+      incidentId: 103,
+      incidentTitle: "Webhook sem autenticação",
+      createdAt: "2026-04-29T18:00:00.000Z",
+    },
+    {
+      id: 2,
+      description: "Revisão preventiva do emissor fiscal antes de virada de versão.",
+      createdAt: "2026-04-28T18:00:00.000Z",
+    },
   ],
   technicalIndicators: [
     {

@@ -22,13 +22,14 @@ export function NewIncidentForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const role = resolveRole(searchParams.get("role"));
+  const isClient = role === "CLIENT";
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [environment, setEnvironment] = useState<IncidentEnvironment>("production");
   const [priority, setPriority] = useState<IncidentLevel>("ERROR");
   const [contactName, setContactName] = useState(mockProfiles[role].fullName);
   const [contactEmail, setContactEmail] = useState(mockProfiles[role].email);
-  const [attachmentNote, setAttachmentNote] = useState("");
+  const [attachmentFiles, setAttachmentFiles] = useState<File[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -59,6 +60,10 @@ export function NewIncidentForm() {
         );
       }
     });
+  }
+
+  function handleAttachmentChange(event: React.ChangeEvent<HTMLInputElement>) {
+    setAttachmentFiles(Array.from(event.target.files ?? []));
   }
 
   return (
@@ -156,16 +161,40 @@ export function NewIncidentForm() {
                 />
               </label>
 
-              <label className="form-control md:col-span-2">
-                <span className="label-text mb-2">Observação sobre anexos</span>
-                <textarea
-                  rows={3}
-                  value={attachmentNote}
-                  onChange={(event) => setAttachmentNote(event.target.value)}
-                  placeholder="Ex.: Print do erro enviado por WhatsApp às 09:12."
-                  className="textarea textarea-bordered w-full"
-                />
-              </label>
+              {isClient ? (
+                <div className="form-control md:col-span-2">
+                  <span className="label-text mb-2">Anexar evidência</span>
+                  <input
+                    type="file"
+                    accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                    multiple
+                    onChange={handleAttachmentChange}
+                    className="file-input file-input-bordered w-full"
+                  />
+                  <span className="mt-2 text-xs text-base-content/60">
+                    Envie prints em `.png`, `.jpg` ou `.jpeg`.
+                  </span>
+                  {attachmentFiles.length ? (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {attachmentFiles.map((file) => (
+                        <span
+                          key={`${file.name}-${file.size}`}
+                          className="badge badge-outline"
+                        >
+                          {file.name}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="form-control md:col-span-2">
+                  <span className="label-text mb-2">Observação sobre anexos</span>
+                  <div className="app-surface-muted rounded-2xl border border-dashed px-4 py-3 text-sm text-base-content/60">
+                    O upload de evidências para abertura manual ficará disponível após a integração do envio de arquivos.
+                  </div>
+                </div>
+              )}
             </div>
 
             {errorMessage ? (
@@ -196,9 +225,6 @@ export function NewIncidentForm() {
         <section className="app-surface-muted rounded-3xl border p-5">
           <p className="text-sm font-medium">Conta vinculada</p>
           <p className="mt-2 text-xl font-semibold">{clientProfile.companyName}</p>
-          <p className="mt-1 text-sm text-base-content/60">
-            Cliente usado para abertura manual: {clientProfile.fullName}
-          </p>
           {role === "ADMIN" ? (
             <p className="mt-3 text-sm text-base-content/60">
               Sessão administrativa aberta por {adminProfile.fullName}.
@@ -211,7 +237,7 @@ export function NewIncidentForm() {
           <ul className="mt-3 space-y-2 text-sm text-base-content/70">
             <li>Informar o fluxo afetado e o horário aproximado do erro.</li>
             <li>Indicar se o problema ocorre em produção ou homologação.</li>
-            <li>Adicionar evidências ou observações para reduzir retrabalho.</li>
+            <li>Adicionar evidências ou observações.</li>
           </ul>
         </section>
       </aside>
