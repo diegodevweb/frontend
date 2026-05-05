@@ -34,6 +34,24 @@ export function saveAuthSession(session: AuthSession) {
   );
 }
 
+export function getAuthSession() {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  const rawSession = window.localStorage.getItem(AUTH_SESSION_STORAGE_KEY);
+
+  if (!rawSession) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(rawSession) as AuthSession;
+  } catch {
+    return null;
+  }
+}
+
 export function clearAuthSession() {
   if (typeof window === "undefined") {
     return;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createIncident } from "@/lib/api";
 import {
@@ -9,6 +9,7 @@ import {
   userRoleLabel,
 } from "@/lib/labels";
 import { mockProfiles } from "@/lib/mock-data";
+import { getAuthSession } from "@/lib/session";
 import type { IncidentEnvironment, IncidentLevel, UserRole } from "@/lib/types";
 
 const priorityOptions: IncidentLevel[] = ["CRITICAL", "ERROR", "WARNING", "INFO"];
@@ -29,6 +30,7 @@ export function NewIncidentForm() {
   const [priority, setPriority] = useState<IncidentLevel>("ERROR");
   const [contactName, setContactName] = useState(mockProfiles[role].fullName);
   const [contactEmail, setContactEmail] = useState(mockProfiles[role].email);
+  const [authenticatedClientId, setAuthenticatedClientId] = useState<number | null>(null);
   const [attachmentFiles, setAttachmentFiles] = useState<File[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -37,15 +39,39 @@ export function NewIncidentForm() {
   const clientProfile = mockProfiles.CLIENT;
   const adminProfile = mockProfiles.ADMIN;
 
+  useEffect(() => {
+    const session = getAuthSession();
+
+    if (!session) {
+      return;
+    }
+
+    setContactName(session.user.name);
+    setContactEmail(session.user.email);
+
+    if (session.user.role === "CLIENT") {
+      setAuthenticatedClientId(session.user.id);
+    }
+  }, []);
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
     setSuccessMessage(null);
 
+    const clientId = role === "CLIENT" ? authenticatedClientId : clientProfile.id;
+
+    if (!clientId) {
+      setErrorMessage(
+        "Não foi possível identificar o cliente autenticado. Faça login novamente.",
+      );
+      return;
+    }
+
     startTransition(async () => {
       try {
         const result = await createIncident({
-          clientId: clientProfile.id,
+          clientId,
           title,
           description,
           environment,
