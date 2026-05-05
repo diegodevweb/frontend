@@ -22,12 +22,7 @@ export default async function IncidentDetailsPage({
   const fallbackIncident = mockIncidents.find((item) => item.id === Number(id));
   const incident = await fetchIncident(Number(id)).catch(() => fallbackIncident);
 
-  if (
-    !incident ||
-    (activeRole === "CLIENT" &&
-      (incident.source !== "DASHBOARD" ||
-        incident.clientName !== mockProfiles.CLIENT.companyName))
-  ) {
+  if (!incident || (activeRole === "CLIENT" && incident.source !== "DASHBOARD")) {
     notFound();
   }
 

@@ -51,7 +51,10 @@ export function IncidentList({
                   <IncidentStatusBadge status={incident.status} />
                 </td>
                 <td>
-                  <IncidentPriorityBadge priority={incident.priority} />
+                  <IncidentPriorityBadge
+                    priority={incident.priority}
+                    source={incident.source}
+                  />
                 </td>
                 <td>
                   <div className="badge badge-outline">

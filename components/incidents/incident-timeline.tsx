@@ -83,6 +83,12 @@ function getEventContent(event: IncidentEvent) {
   }
 }
 
+function getActorName(
+  event: IncidentEvent | { actorName?: string | null },
+) {
+  return "actorName" in event ? event.actorName : undefined;
+}
+
 export function IncidentTimeline({
   incident,
 }: {
@@ -202,9 +208,9 @@ export function IncidentTimeline({
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="font-medium">{content.title}</p>
-                          {event.actorName ? (
+                          {getActorName(event) ? (
                             <span className="badge badge-ghost badge-sm">
-                              {event.actorName}
+                              {getActorName(event)}
                             </span>
                           ) : null}
                           {event.type === "LOG_REGISTERED" &&

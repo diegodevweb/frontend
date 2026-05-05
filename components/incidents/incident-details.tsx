@@ -33,7 +33,10 @@ export function IncidentDetails({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <IncidentStatusBadge status={incident.status} />
-              <IncidentPriorityBadge priority={incident.priority} />
+              <IncidentPriorityBadge
+                priority={incident.priority}
+                source={incident.source}
+              />
               <span className="badge badge-outline">
                 {incidentSourceLabel[incident.source]}
               </span>

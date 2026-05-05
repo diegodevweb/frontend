@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createIncident } from "@/lib/api";
 import {
+  dashboardIncidentPriorityLabel,
   incidentEnvironmentLabel,
-  incidentPriorityLabel,
   userRoleLabel,
 } from "@/lib/labels";
 import { mockProfiles } from "@/lib/mock-data";
@@ -50,6 +50,7 @@ export function NewIncidentForm() {
           description,
           environment,
           priority,
+          attachments: attachmentFiles,
         });
 
         setSuccessMessage(result.message || "Ticket criado com sucesso.");
@@ -119,11 +120,11 @@ export function NewIncidentForm() {
                   onChange={(event) =>
                     setPriority(event.target.value as IncidentLevel)
                   }
-                  className="select select-bordered w-full"
+                    className="select select-bordered w-full"
                 >
                   {priorityOptions.map((option) => (
                     <option key={option} value={option}>
-                      {incidentPriorityLabel[option]}
+                      {dashboardIncidentPriorityLabel[option]}
                     </option>
                   ))}
                 </select>

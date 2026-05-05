@@ -54,10 +54,11 @@ function getApiBaseUrl() {
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const isFormData = init?.body instanceof FormData;
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     ...init,
     headers: {
-      "Content-Type": "application/json",
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       ...(init?.headers ?? {}),
     },
     cache: "no-store",
@@ -141,10 +142,22 @@ export async function createIncident(payload: {
   description: string;
   environment: IncidentEnvironment;
   priority: IncidentLevel;
+  attachments?: File[];
 }) {
+  const formData = new FormData();
+  formData.set("clientId", String(payload.clientId));
+  formData.set("title", payload.title);
+  formData.set("description", payload.description);
+  formData.set("environment", payload.environment);
+  formData.set("priority", payload.priority);
+
+  payload.attachments?.forEach((attachment) => {
+    formData.append("attachments", attachment);
+  });
+
   const data = await apiFetch<{ message: string; data: BackendIncident }>("/incidents", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: formData,
   });
 
   return {

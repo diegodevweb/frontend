@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createPreventiveAction } from "@/lib/api";
 import {
+  getIncidentPriorityLabel,
   incidentPriorityLabel,
   incidentSourceLabel,
   incidentStatusLabel,
@@ -264,7 +265,7 @@ export function MonthlyReportView({ report }: { report: MonthlyReport }) {
                     </td>
                     <td className="truncate" title={entry.slaTarget}>{entry.slaTarget}</td>
                     <td className="truncate">
-                      {incidentPriorityLabel[entry.priority]}
+                      {getIncidentPriorityLabel(entry.priority, entry.source)}
                     </td>
                     <td className="truncate text-sm" title={entry.description}>
                       {entry.description}

@@ -1,5 +1,5 @@
-import { incidentPriorityLabel } from "@/lib/labels";
-import type { IncidentLevel } from "@/lib/types";
+import { getIncidentPriorityLabel } from "@/lib/labels";
+import type { IncidentLevel, IncidentSource } from "@/lib/types";
 
 const priorityClassName: Record<IncidentLevel, string> = {
   INFO: "badge-ghost",
@@ -10,12 +10,14 @@ const priorityClassName: Record<IncidentLevel, string> = {
 
 export function IncidentPriorityBadge({
   priority,
+  source,
 }: {
   priority: IncidentLevel;
+  source?: IncidentSource;
 }) {
   return (
     <span className={`badge badge-outline ${priorityClassName[priority]}`}>
-      {incidentPriorityLabel[priority]}
+      {getIncidentPriorityLabel(priority, source)}
     </span>
   );
 }
