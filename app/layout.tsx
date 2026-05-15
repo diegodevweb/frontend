@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ticket Tracker",
-  description: "Dashboard para tickets, logs e suporte operacional",
+  title: "Alertta",
+  description: "Gestão de tickets, logs e suporte operacional",
 };
 
 export default function RootLayout({
@@ -29,27 +30,21 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (() => {
-                const storageKey = "incident-tracker-theme";
-                const storedTheme = window.localStorage.getItem(storageKey);
-                const theme =
-                  storedTheme === "light" || storedTheme === "dark"
-                    ? storedTheme
-                    : window.matchMedia("(prefers-color-scheme: dark)").matches
-                      ? "dark"
-                      : "light";
-
-                document.documentElement.setAttribute("data-theme", theme);
-              })();
-            `,
-          }}
-        />
-      </head>
       <body className="min-h-full font-sans text-base-content">
+        <Script id="theme-init" strategy="beforeInteractive">{`
+          (() => {
+            const storageKey = "incident-tracker-theme";
+            const storedTheme = window.localStorage.getItem(storageKey);
+            const theme =
+              storedTheme === "light" || storedTheme === "dark"
+                ? storedTheme
+                : window.matchMedia("(prefers-color-scheme: dark)").matches
+                  ? "dark"
+                  : "light";
+
+            document.documentElement.setAttribute("data-theme", theme);
+          })();
+        `}</Script>
         {children}
       </body>
     </html>

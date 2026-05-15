@@ -82,10 +82,10 @@ export type AuthenticatedUser = {
   name: string;
   email: string;
   role: UserRole;
+  clientId?: number | null;
 };
 
 export type AuthSession = {
-  accessToken: string;
   user: AuthenticatedUser;
 };
 

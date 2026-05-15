@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createPreventiveAction } from "@/lib/api";
 import {
@@ -33,8 +33,13 @@ function formatMonthYear(value: string) {
   }).format(new Date(value));
 }
 
-export function MonthlyReportView({ report }: { report: MonthlyReport }) {
-  const router = useRouter();
+export function MonthlyReportView({
+  report,
+  onReportRefresh,
+}: {
+  report: MonthlyReport;
+  onReportRefresh?: () => void;
+}) {
   const pathname = usePathname();
   const [preventiveAction, setPreventiveAction] = useState("");
   const [relatedIncidentId, setRelatedIncidentId] = useState("");
@@ -70,7 +75,7 @@ export function MonthlyReportView({ report }: { report: MonthlyReport }) {
         });
         setPreventiveAction("");
         setRelatedIncidentId("");
-        router.refresh();
+        onReportRefresh?.();
       } catch {
         setSubmitError("Não foi possível cadastrar a ação preventiva.");
       }
@@ -82,7 +87,6 @@ export function MonthlyReportView({ report }: { report: MonthlyReport }) {
       <section className="app-surface card border">
         <div className="card-body gap-6">
           <form action={pathname} method="get" className="space-y-6">
-            <input type="hidden" name="role" value="ADMIN" />
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div>
                 <h2 className="text-2xl font-semibold tracking-tight">
@@ -244,7 +248,7 @@ export function MonthlyReportView({ report }: { report: MonthlyReport }) {
                   <tr key={entry.incidentId}>
                     <td className="truncate">
                       <Link
-                        href={`/dashboard/incidents/${entry.incidentId}?role=ADMIN`}
+                        href={`/dashboard/incidents/${entry.incidentId}`}
                         className="link link-hover font-medium"
                       >
                         #{entry.incidentId} {entry.title}
@@ -310,7 +314,7 @@ export function MonthlyReportView({ report }: { report: MonthlyReport }) {
                       <tr key={`${action.incidentId}-${action.createdAt}`}>
                         <td className="min-w-64">
                           <Link
-                            href={`/dashboard/incidents/${action.incidentId}?role=ADMIN`}
+                            href={`/dashboard/incidents/${action.incidentId}`}
                             className="link link-hover font-medium"
                           >
                             #{action.incidentId} {action.title}
@@ -431,7 +435,7 @@ export function MonthlyReportView({ report }: { report: MonthlyReport }) {
                       </p>
                       {action.incidentId ? (
                         <Link
-                          href={`/dashboard/incidents/${action.incidentId}?role=ADMIN`}
+                          href={`/dashboard/incidents/${action.incidentId}`}
                           className="mt-3 inline-flex text-sm font-medium link link-hover"
                         >
                           Vinculado a #{action.incidentId}{" "}

@@ -50,18 +50,22 @@ type BackendIncident = {
 };
 
 function getApiBaseUrl() {
-  return process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+  return "/api";
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const isFormData = init?.body instanceof FormData;
+  const headers = new Headers(init?.headers);
+
+  if (!isFormData && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     ...init,
-    headers: {
-      ...(isFormData ? {} : { "Content-Type": "application/json" }),
-      ...(init?.headers ?? {}),
-    },
+    headers,
     cache: "no-store",
+    credentials: "same-origin",
   });
 
   if (!response.ok) {
@@ -137,7 +141,7 @@ export async function fetchMonthlyReport(startDate: string, endDate: string, cli
 }
 
 export async function createIncident(payload: {
-  clientId: number;
+  clientId?: number;
   title: string;
   description: string;
   environment: IncidentEnvironment;
@@ -145,7 +149,9 @@ export async function createIncident(payload: {
   attachments?: File[];
 }) {
   const formData = new FormData();
-  formData.set("clientId", String(payload.clientId));
+  if (payload.clientId) {
+    formData.set("clientId", String(payload.clientId));
+  }
   formData.set("title", payload.title);
   formData.set("description", payload.description);
   formData.set("environment", payload.environment);
@@ -171,16 +177,29 @@ export async function updateIncident(
   payload: {
     status?: IncidentStatus;
     correctiveActions?: string;
-    correctiveActionAttachments?: {
-      filename: string;
-      mimeType: string;
-      url: string;
-    }[];
+    correctiveActionAttachments?: File[];
   },
 ) {
+  const hasFiles = Boolean(payload.correctiveActionAttachments?.length);
+  const body = hasFiles ? new FormData() : JSON.stringify(payload);
+
+  if (body instanceof FormData) {
+    if (payload.status) {
+      body.set("status", payload.status);
+    }
+
+    if (payload.correctiveActions !== undefined) {
+      body.set("correctiveActions", payload.correctiveActions);
+    }
+
+    payload.correctiveActionAttachments?.forEach((attachment) => {
+      body.append("correctiveActionAttachments", attachment);
+    });
+  }
+
   const data = await apiFetch<BackendIncident>(`/incidents/${id}`, {
     method: "PATCH",
-    body: JSON.stringify(payload),
+    body,
   });
 
   return mapIncident(data);

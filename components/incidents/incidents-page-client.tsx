@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Topbar } from "@/components/dashboard/topbar";
 import { fetchIncidents } from "@/lib/api";
 import { incidentFilterLabel } from "@/lib/labels";
-import { mockIncidents, mockProfiles } from "@/lib/mock-data";
-import { getAuthSession, getInitials, roleQuery, resolveRole } from "@/lib/session";
-import type { AuthSession, Incident, IncidentFilter, UserRole } from "@/lib/types";
+import { getAuthSession, getInitials } from "@/lib/session";
+import type { AuthSession, Incident, IncidentFilter } from "@/lib/types";
 import { IncidentList } from "./incident-list";
 
 const filterOrder: IncidentFilter[] = [
@@ -20,7 +20,6 @@ const filterOrder: IncidentFilter[] = [
 type IncidentsPageClientProps = {
   initialSearchParams: {
     filter?: string;
-    role?: string;
     q?: string;
     status?: string;
     source?: string;
@@ -37,27 +36,45 @@ function resolveFilter(value?: string): IncidentFilter {
 }
 
 export function IncidentsPageClient({
-  initialSearchParams: { filter, role, q, status, source, client },
+  initialSearchParams: { filter, q, status, source, client },
 }: IncidentsPageClientProps) {
-  const [session, setSession] = useState<AuthSession | null>(null);
-  const [incidents, setIncidents] = useState<Incident[]>(mockIncidents);
+  const router = useRouter();
+  const [session] = useState<AuthSession | null>(() => getAuthSession());
+  const [incidents, setIncidents] = useState<Incident[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const activeFilter = resolveFilter(filter);
-  const activeRole = resolveRole(role);
-  const activeProfile = mockProfiles[activeRole];
-  const displayName = session?.user.name ?? activeProfile.fullName;
+  const activeRole = session?.user.role ?? "CLIENT";
+  const authenticatedClientId =
+    session?.user.role === "CLIENT"
+      ? session.user.clientId ?? session.user.id
+      : undefined;
+  const displayName = session?.user.name ?? "Usuário";
   const userInitials = getInitials(displayName);
+  const authError =
+    activeRole === "CLIENT" && !authenticatedClientId
+      ? "Faça login novamente para carregar seus tickets."
+      : null;
 
   useEffect(() => {
-    const storedSession = getAuthSession();
-    setSession(storedSession);
-  }, []);
+    if (!session) {
+      router.replace("/login");
+    }
+  }, [router, session]);
 
   useEffect(() => {
+    if (!session) {
+      return;
+    }
+
+    if (authError) {
+      return;
+    }
+
     const apiQuery =
       activeRole === "CLIENT"
         ? {
-            clientId: session?.user.role === "CLIENT" ? session.user.id : undefined,
+            clientId: authenticatedClientId,
             source: "DASHBOARD",
           }
         : {
@@ -73,28 +90,16 @@ export function IncidentsPageClient({
             client,
           };
 
-    if (activeRole === "CLIENT" && !apiQuery.clientId) {
-      setIncidents([]);
-      return;
-    }
-
     void fetchIncidents(apiQuery)
       .then((data) => {
+        setLoadError(null);
         setIncidents(data);
       })
       .catch(() => {
-        setIncidents(
-          activeRole === "CLIENT"
-            ? mockIncidents.filter(
-                (incident) =>
-                  incident.source === "DASHBOARD" &&
-                  (incident.clientName === (session?.user.name ?? "") ||
-                    incident.clientName === mockProfiles.CLIENT.companyName),
-              )
-            : mockIncidents,
-        );
+        setIncidents([]);
+        setLoadError("Não foi possível carregar os tickets.");
       });
-  }, [activeFilter, activeRole, client, q, session, source, status]);
+  }, [activeFilter, activeRole, authError, authenticatedClientId, client, q, session, source, status]);
 
   const summaryCards =
     activeRole === "CLIENT"
@@ -132,7 +137,7 @@ export function IncidentsPageClient({
   return (
     <div>
       <Topbar
-        title={activeRole === "CLIENT" ? "Meus tickets" : "Incidentes"}
+        title={activeRole === "CLIENT" ? "Meus tickets" : "Alertas"}
         subtitle={
           activeRole === "CLIENT"
             ? "Acompanhe seus tickets e atualizações."
@@ -162,7 +167,6 @@ export function IncidentsPageClient({
               {filterOrder.map((item) => {
                 const isActive = item === activeFilter;
                 const params = new URLSearchParams();
-                params.set("role", activeRole);
                 if (item !== "ALL") params.set("filter", item);
                 if (q) params.set("q", q);
                 if (status) params.set("status", status);
@@ -183,16 +187,17 @@ export function IncidentsPageClient({
           </section>
         ) : (
           <div className="flex justify-end">
-            <Link
-              href={`/dashboard/incidents/new${roleQuery(activeRole)}`}
-              className="btn btn-primary btn-sm"
-            >
+            <Link href="/dashboard/incidents/new" className="btn btn-primary btn-sm">
               Abrir novo ticket
             </Link>
           </div>
         )}
 
-        <IncidentList incidents={incidents} role={activeRole} />
+        {authError || loadError ? (
+          <div className="alert alert-error text-sm">{authError ?? loadError}</div>
+        ) : null}
+
+        <IncidentList incidents={incidents} />
       </div>
     </div>
   );

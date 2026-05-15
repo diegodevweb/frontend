@@ -8,12 +8,6 @@ import type { Incident, IncidentStatus, UserRole } from "@/lib/types";
 
 const statusOptions: IncidentStatus[] = ["OPEN", "PENDING", "IN_PROGRESS", "RESOLVED"];
 
-type AttachmentDraft = {
-  filename: string;
-  url: string;
-  mimeType: string;
-};
-
 export function IncidentManagementPanel({
   incident,
   role,
@@ -26,36 +20,15 @@ export function IncidentManagementPanel({
   const [correctiveActions, setCorrectiveActions] = useState(
     incident.correctiveActions ?? "",
   );
-  const [attachments, setAttachments] = useState<AttachmentDraft[]>(
-    incident.attachments
-      .filter((attachment) => attachment.category === "CORRECTIVE_ACTION")
-      .map((attachment) => ({
-        filename: attachment.filename,
-        url: attachment.url,
-        mimeType: attachment.mimeType,
-      })),
-  );
+  const [correctiveAttachmentFiles, setCorrectiveAttachmentFiles] = useState<File[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const readOnly = role === "CLIENT";
-
-  function updateAttachment(index: number, field: keyof AttachmentDraft, value: string) {
-    setAttachments((current) =>
-      current.map((attachment, attachmentIndex) =>
-        attachmentIndex === index ? { ...attachment, [field]: value } : attachment,
-      ),
-    );
-  }
-
-  function addAttachment() {
-    setAttachments((current) => [...current, { filename: "", url: "", mimeType: "image/png" }]);
-  }
-
-  function removeAttachment(index: number) {
-    setAttachments((current) => current.filter((_, attachmentIndex) => attachmentIndex !== index));
-  }
+  const correctiveAttachments = incident.attachments.filter(
+    (attachment) => attachment.category === "CORRECTIVE_ACTION",
+  );
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,9 +40,7 @@ export function IncidentManagementPanel({
         await updateIncident(incident.id, {
           status,
           correctiveActions,
-          correctiveActionAttachments: attachments.filter(
-            (attachment) => attachment.filename.trim() && attachment.url.trim(),
-          ),
+          correctiveActionAttachments: correctiveAttachmentFiles,
         });
         setFeedback("Chamado atualizado com sucesso.");
         router.refresh();
@@ -77,6 +48,10 @@ export function IncidentManagementPanel({
         setError("Não foi possível atualizar o chamado.");
       }
     });
+  }
+
+  function handleAttachmentChange(event: React.ChangeEvent<HTMLInputElement>) {
+    setCorrectiveAttachmentFiles(Array.from(event.target.files ?? []));
   }
 
   return (
@@ -123,55 +98,53 @@ export function IncidentManagementPanel({
               <div>
                 <p className="font-medium">Prints da correção</p>
                 <p className="text-sm text-base-content/60">
-                  Informe nome e URL de cada evidência anexada.
+                  Anexe arquivos da correção para salvar no armazenamento do chamado.
                 </p>
               </div>
-              {!readOnly ? (
-                <button type="button" className="btn btn-outline btn-sm" onClick={addAttachment}>
-                  Adicionar print
-                </button>
-              ) : null}
             </div>
 
-            {attachments.length ? (
-              attachments.map((attachment, index) => (
-                <div key={`${attachment.url}-${index}`} className="app-surface-muted rounded-2xl border p-4">
-                  <div className="grid gap-3 md:grid-cols-[1fr_1.2fr_auto]">
-                    <label className="form-control">
-                      <span className="label-text mb-2">Nome</span>
-                      <input
-                        type="text"
-                        value={attachment.filename}
-                        onChange={(event) => updateAttachment(index, "filename", event.target.value)}
-                        className="input input-bordered w-full"
-                        disabled={readOnly}
-                      />
-                    </label>
-                    <label className="form-control">
-                      <span className="label-text mb-2">URL</span>
-                      <input
-                        type="url"
-                        value={attachment.url}
-                        onChange={(event) => updateAttachment(index, "url", event.target.value)}
-                        className="input input-bordered w-full"
-                        placeholder="https://..."
-                        disabled={readOnly}
-                      />
-                    </label>
-                    {!readOnly ? (
-                      <div className="flex items-end">
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm"
-                          onClick={() => removeAttachment(index)}
-                        >
-                          Remover
-                        </button>
-                      </div>
-                    ) : null}
+            {!readOnly ? (
+              <label className="form-control">
+                <span className="label-text mb-2">Adicionar novos prints</span>
+                <input
+                  type="file"
+                  accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                  multiple
+                  onChange={handleAttachmentChange}
+                  className="file-input file-input-bordered w-full"
+                />
+                {correctiveAttachmentFiles.length ? (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {correctiveAttachmentFiles.map((file) => (
+                      <span
+                        key={`${file.name}-${file.size}`}
+                        className="badge badge-outline"
+                      >
+                        {file.name}
+                      </span>
+                    ))}
                   </div>
-                </div>
-              ))
+                ) : null}
+              </label>
+            ) : null}
+
+            {correctiveAttachments.length ? (
+              <div className="grid gap-3 md:grid-cols-2">
+                {correctiveAttachments.map((attachment) => (
+                  <a
+                    key={attachment.id}
+                    href={attachment.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="app-surface-muted rounded-2xl border p-4"
+                  >
+                    <p className="font-medium">{attachment.filename}</p>
+                    <p className="mt-1 text-sm text-base-content/60">
+                      {attachment.mimeType}
+                    </p>
+                  </a>
+                ))}
+              </div>
             ) : (
               <div className="app-surface-muted rounded-2xl border border-dashed p-4 text-sm text-base-content/60">
                 Nenhum print informado.

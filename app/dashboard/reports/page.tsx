@@ -1,9 +1,4 @@
-import { redirect } from "next/navigation";
-import { Topbar } from "@/components/dashboard/topbar";
-import { MonthlyReportView } from "@/components/reports/monthly-report-view";
-import { fetchMonthlyReport } from "@/lib/api";
-import { mockProfiles } from "@/lib/mock-data";
-import { getInitials, roleQuery, resolveRole } from "@/lib/session";
+import { ReportsPageClient } from "@/components/reports/reports-page-client";
 
 function getDefaultRange() {
   const startDate = new Date();
@@ -22,35 +17,18 @@ function getDefaultRange() {
 export default async function ReportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ role?: string; startDate?: string; endDate?: string }>;
+  searchParams: Promise<{ startDate?: string; endDate?: string }>;
 }) {
-  const { role, startDate: rawStartDate, endDate: rawEndDate } = await searchParams;
-  const activeRole = resolveRole(role);
-
-  if (activeRole === "CLIENT") {
-    redirect(`/dashboard/incidents${roleQuery(activeRole)}`);
-  }
-
+  const params = await searchParams;
   const defaultRange = getDefaultRange();
-  const startDate = rawStartDate ?? defaultRange.startDate;
-  const endDate = rawEndDate ?? defaultRange.endDate;
-
-  const report = await fetchMonthlyReport(
-    `${startDate}T00:00:00.000Z`,
-    `${endDate}T23:59:59.999Z`,
-  );
+  const startDate = params.startDate ?? defaultRange.startDate;
+  const endDate = params.endDate ?? defaultRange.endDate;
 
   return (
-    <div>
-      <Topbar
-        title="Relatórios"
-        subtitle="Consolidado mensal com incidentes atendidos, criticidade, SLA, ações e indicadores técnicos."
-        userInitials={getInitials(mockProfiles[activeRole].fullName)}
-      />
-
-      <div className="p-6">
-        <MonthlyReportView report={report} />
-      </div>
-    </div>
+    <ReportsPageClient
+      key={`${startDate}:${endDate}`}
+      startDate={startDate}
+      endDate={endDate}
+    />
   );
 }

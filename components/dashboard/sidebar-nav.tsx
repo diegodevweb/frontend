@@ -1,11 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { userRoleLabel } from "@/lib/labels";
-import { roleQuery } from "@/lib/session";
-import type { UserRole } from "@/lib/types";
-import { mockProfiles } from "@/lib/mock-data";
+import { getAuthSession } from "@/lib/session";
+import type { AuthSession, UserRole } from "@/lib/types";
 
 const navItems: {
   href: string;
@@ -47,24 +47,21 @@ const navItems: {
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const role: UserRole =
-    searchParams.get("role") === "CLIENT" ? "CLIENT" : "ADMIN";
+  const [session] = useState<AuthSession | null>(() => getAuthSession());
+  const role: UserRole = session?.user.role === "CLIENT" ? "CLIENT" : "ADMIN";
 
   return (
     <>
       <div className="space-y-3">
-        <div className="badge badge-outline badge-primary">{mockProfiles[role].companyName}</div>
         <div>
-          <p className="text-lg font-semibold tracking-tight">
-            Ticket Tracker
-          </p>
-          <p className="text-sm text-base-content/60">
-            {role === "ADMIN"
-              ? "Painel único para incidentes, relatórios e atendimento técnico."
-              : ""}
+          <p className="badge badge-outline badge-primary">
+            Alertta
           </p>
         </div>
+        <div className="text-lg font-semibold tracking-tight">Painel operacional</div>
+        <p className="text-sm text-base-content/60">
+          {session?.user.email ?? "Sessão local"}
+        </p>
       </div>
 
       <nav className="app-surface-muted menu gap-2 rounded-box border p-3">
@@ -76,7 +73,7 @@ export function SidebarNav() {
             return (
               <li key={item.href}>
                 <Link
-                  href={`${item.href}${roleQuery(role)}`}
+                  href={item.href}
                   className={`flex items-center justify-between rounded-xl px-3 py-2 transition-colors ${
                     isActive ? "bg-primary text-primary-content" : "hover:bg-base-100/70"
                   }`}

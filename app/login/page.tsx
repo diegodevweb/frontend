@@ -7,7 +7,7 @@ export default function LoginPage() {
         <div className="hero-content w-full max-w-6xl flex-col gap-10 lg:flex-row lg:items-stretch">
           <div className="w-full lg:max-w-xl">
             <div className="badge badge-outline badge-primary mb-5">
-              Ticket Tracker
+              Alertta
             </div>
             <h1 className="text-5xl font-semibold tracking-tight">
               Dashboard de tickets e suporte operacional

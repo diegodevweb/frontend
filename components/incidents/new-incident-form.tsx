@@ -1,69 +1,59 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createIncident } from "@/lib/api";
 import {
   dashboardIncidentPriorityLabel,
   incidentEnvironmentLabel,
   userRoleLabel,
 } from "@/lib/labels";
-import { mockProfiles } from "@/lib/mock-data";
 import { getAuthSession } from "@/lib/session";
-import type { IncidentEnvironment, IncidentLevel, UserRole } from "@/lib/types";
+import type { AuthSession, IncidentEnvironment, IncidentLevel } from "@/lib/types";
 
 const priorityOptions: IncidentLevel[] = ["CRITICAL", "ERROR", "WARNING", "INFO"];
 const environmentOptions: IncidentEnvironment[] = ["production", "staging", "local"];
 
-function resolveRole(value: string | null): UserRole {
-  return value === "CLIENT" ? "CLIENT" : "ADMIN";
-}
-
 export function NewIncidentForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const role = resolveRole(searchParams.get("role"));
-  const isClient = role === "CLIENT";
+  const [session] = useState<AuthSession | null>(() => getAuthSession());
+  const role = session?.user.role ?? "CLIENT";
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [environment, setEnvironment] = useState<IncidentEnvironment>("production");
   const [priority, setPriority] = useState<IncidentLevel>("ERROR");
-  const [contactName, setContactName] = useState(mockProfiles[role].fullName);
-  const [contactEmail, setContactEmail] = useState(mockProfiles[role].email);
-  const [authenticatedClientId, setAuthenticatedClientId] = useState<number | null>(null);
+  const [contactName, setContactName] = useState(session?.user.name ?? "");
+  const [contactEmail, setContactEmail] = useState(session?.user.email ?? "");
+  const [adminClientId, setAdminClientId] = useState("");
   const [attachmentFiles, setAttachmentFiles] = useState<File[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const clientProfile = mockProfiles.CLIENT;
-  const adminProfile = mockProfiles.ADMIN;
-
   useEffect(() => {
-    const session = getAuthSession();
-
     if (!session) {
+      router.replace("/login");
       return;
     }
-
-    setContactName(session.user.name);
-    setContactEmail(session.user.email);
-
-    if (session.user.role === "CLIENT") {
-      setAuthenticatedClientId(session.user.id);
-    }
-  }, []);
+  }, [router, session]);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
     setSuccessMessage(null);
 
-    const clientId = role === "CLIENT" ? authenticatedClientId : clientProfile.id;
+    const clientId =
+      role === "CLIENT"
+        ? session?.user.clientId ?? session?.user.id
+        : adminClientId
+          ? Number(adminClientId)
+          : undefined;
 
     if (!clientId) {
       setErrorMessage(
-        "Não foi possível identificar o cliente autenticado. Faça login novamente.",
+        role === "CLIENT"
+          ? "Não foi possível identificar o cliente autenticado. Faça login novamente."
+          : "Informe o ID do cliente para abrir um ticket administrativo.",
       );
       return;
     }
@@ -80,11 +70,9 @@ export function NewIncidentForm() {
         });
 
         setSuccessMessage(result.message || "Ticket criado com sucesso.");
-        router.push(`/dashboard/incidents/${result.incident.id}?role=${role}`);
+        router.push(`/dashboard/incidents/${result.incident.id}`);
       } catch {
-        setSuccessMessage(
-          "API indisponível no momento. O formulário foi validado e está pronto para integração.",
-        );
+        setErrorMessage("Não foi possível abrir o ticket.");
       }
     });
   }
@@ -188,40 +176,46 @@ export function NewIncidentForm() {
                 />
               </label>
 
-              {isClient ? (
-                <div className="form-control md:col-span-2">
-                  <span className="label-text mb-2">Anexar evidência</span>
+              {role === "ADMIN" ? (
+                <label className="form-control md:col-span-2">
+                  <span className="label-text mb-2">ID do cliente</span>
                   <input
-                    type="file"
-                    accept=".png,.jpg,.jpeg,image/png,image/jpeg"
-                    multiple
-                    onChange={handleAttachmentChange}
-                    className="file-input file-input-bordered w-full"
+                    required
+                    type="number"
+                    min="1"
+                    value={adminClientId}
+                    onChange={(event) => setAdminClientId(event.target.value)}
+                    className="input input-bordered w-full"
+                    placeholder="Informe o ID do cliente no Laravel"
                   />
-                  <span className="mt-2 text-xs text-base-content/60">
-                    Envie prints em `.png`, `.jpg` ou `.jpeg`.
-                  </span>
-                  {attachmentFiles.length ? (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {attachmentFiles.map((file) => (
-                        <span
-                          key={`${file.name}-${file.size}`}
-                          className="badge badge-outline"
-                        >
-                          {file.name}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              ) : (
-                <div className="form-control md:col-span-2">
-                  <span className="label-text mb-2">Observação sobre anexos</span>
-                  <div className="app-surface-muted rounded-2xl border border-dashed px-4 py-3 text-sm text-base-content/60">
-                    O upload de evidências para abertura manual ficará disponível após a integração do envio de arquivos.
+                </label>
+              ) : null}
+
+              <div className="form-control md:col-span-2">
+                <span className="label-text mb-2">Anexar evidência</span>
+                <input
+                  type="file"
+                  accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                  multiple
+                  onChange={handleAttachmentChange}
+                  className="file-input file-input-bordered w-full"
+                />
+                <span className="mt-2 text-xs text-base-content/60">
+                  Envie prints em `.png`, `.jpg` ou `.jpeg`.
+                </span>
+                {attachmentFiles.length ? (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {attachmentFiles.map((file) => (
+                      <span
+                        key={`${file.name}-${file.size}`}
+                        className="badge badge-outline"
+                      >
+                        {file.name}
+                      </span>
+                    ))}
                   </div>
-                </div>
-              )}
+                ) : null}
+              </div>
             </div>
 
             {errorMessage ? (
@@ -236,7 +230,7 @@ export function NewIncidentForm() {
               <button
                 type="button"
                 className="btn btn-ghost"
-                onClick={() => router.push(`/dashboard/incidents?role=${role}`)}
+                onClick={() => router.push("/dashboard/incidents")}
               >
                 Cancelar
               </button>
@@ -251,12 +245,10 @@ export function NewIncidentForm() {
       <aside className="space-y-4">
         <section className="app-surface-muted rounded-3xl border p-5">
           <p className="text-sm font-medium">Conta vinculada</p>
-          <p className="mt-2 text-xl font-semibold">{clientProfile.companyName}</p>
-          {role === "ADMIN" ? (
-            <p className="mt-3 text-sm text-base-content/60">
-              Sessão administrativa aberta por {adminProfile.fullName}.
-            </p>
-          ) : null}
+          <p className="mt-2 text-xl font-semibold">{contactName || "Usuário autenticado"}</p>
+          <p className="mt-3 text-sm text-base-content/60">
+            {contactEmail || "Sessão em andamento"}
+          </p>
         </section>
 
         <section className="app-surface-muted rounded-3xl border p-5">

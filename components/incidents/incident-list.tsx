@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { incidentSourceLabel } from "@/lib/labels";
-import { roleQuery } from "@/lib/session";
 import type { Incident } from "@/lib/types";
 import { IncidentPriorityBadge } from "./incident-priority-badge";
 import { IncidentStatusBadge } from "./incident-status-badge";
@@ -14,10 +13,8 @@ function formatDate(value: string) {
 
 export function IncidentList({
   incidents,
-  role = "ADMIN",
 }: {
   incidents: Incident[];
-  role?: "ADMIN" | "CLIENT";
 }) {
   return (
     <div className="app-surface overflow-hidden rounded-3xl border">
@@ -38,7 +35,7 @@ export function IncidentList({
               <tr key={incident.id} className="hover">
                 <td>
                   <Link
-                    href={`/dashboard/incidents/${incident.id}${roleQuery(role)}`}
+                    href={`/dashboard/incidents/${incident.id}`}
                     className="block space-y-1"
                   >
                     <p className="font-medium">{incident.title}</p>

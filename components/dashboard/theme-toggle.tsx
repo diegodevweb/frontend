@@ -26,14 +26,12 @@ function applyTheme(theme: ThemeName) {
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<ThemeName>("light");
+  const [theme, setTheme] = useState<ThemeName>(getPreferredTheme);
   const isDark = theme === "dark";
 
   useEffect(() => {
-    const nextTheme = getPreferredTheme();
-    setTheme(nextTheme);
-    applyTheme(nextTheme);
-  }, []);
+    applyTheme(theme);
+  }, [theme]);
 
   function toggleTheme() {
     const nextTheme: ThemeName = isDark ? "light" : "dark";

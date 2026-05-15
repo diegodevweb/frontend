@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { login } from "@/lib/api";
-import { dashboardPathForRole, saveAuthSession } from "@/lib/session";
+import { dashboardPathForRole } from "@/lib/session";
 
 export function LoginForm() {
   const router = useRouter();
@@ -19,7 +19,6 @@ export function LoginForm() {
     startTransition(async () => {
       try {
         const session = await login({ email, password });
-        saveAuthSession(session);
         router.push(dashboardPathForRole(session.user.role));
       } catch {
         setErrorMessage(

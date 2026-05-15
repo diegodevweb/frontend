@@ -413,7 +413,7 @@ export const mockProfiles: Record<"ADMIN" | "CLIENT", UserProfile> = {
     fullName: "Diego Rodrigues",
     email: "diego.devwebb@gmail.com",
     phone: "(11) 99876-2211",
-    companyName: "Tevah Solutions",
+    companyName: "Webb Tecnologia",
     document: "12.345.678/0001-55",
     plan: "Operação avançada",
     preferredContact: "E-mail",

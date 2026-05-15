@@ -5,7 +5,6 @@ export default async function IncidentsPage({
 }: {
   searchParams: Promise<{
     filter?: string;
-    role?: string;
     q?: string;
     status?: string;
     source?: string;

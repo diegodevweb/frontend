@@ -1,17 +1,25 @@
 import type { AuthSession, UserRole } from "./types";
 
-export const AUTH_SESSION_STORAGE_KEY = "incident-tracker.auth-session";
-
-export function resolveRole(role?: string): UserRole {
-  return role === "CLIENT" ? "CLIENT" : "ADMIN";
-}
-
-export function roleQuery(role: UserRole) {
-  return `?role=${role}`;
-}
+export const AUTH_SESSION_STORAGE_KEY = "incident-tracker.session";
 
 export function dashboardPathForRole(role: UserRole) {
-  return `/dashboard/incidents${roleQuery(role)}`;
+  void role;
+  return "/dashboard/incidents";
+}
+
+function readCookie(name: string) {
+  if (typeof document === "undefined") {
+    return null;
+  }
+
+  const value = document.cookie
+    .split("; ")
+    .find((entry) => entry.startsWith(`${name}=`))
+    ?.split("=")
+    .slice(1)
+    .join("=");
+
+  return value ? decodeURIComponent(value) : null;
 }
 
 export function getInitials(fullName: string) {
@@ -24,22 +32,15 @@ export function getInitials(fullName: string) {
 }
 
 export function saveAuthSession(session: AuthSession) {
-  if (typeof window === "undefined") {
+  if (typeof document === "undefined") {
     return;
   }
 
-  window.localStorage.setItem(
-    AUTH_SESSION_STORAGE_KEY,
-    JSON.stringify(session),
-  );
+  document.cookie = `${AUTH_SESSION_STORAGE_KEY}=${encodeURIComponent(JSON.stringify(session))}; path=/; SameSite=Lax`;
 }
 
 export function getAuthSession() {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  const rawSession = window.localStorage.getItem(AUTH_SESSION_STORAGE_KEY);
+  const rawSession = readCookie(AUTH_SESSION_STORAGE_KEY);
 
   if (!rawSession) {
     return null;
@@ -53,9 +54,9 @@ export function getAuthSession() {
 }
 
 export function clearAuthSession() {
-  if (typeof window === "undefined") {
+  if (typeof document === "undefined") {
     return;
   }
 
-  window.localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+  document.cookie = `${AUTH_SESSION_STORAGE_KEY}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax`;
 }
